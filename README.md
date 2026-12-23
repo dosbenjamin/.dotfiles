@@ -84,7 +84,9 @@ sudo -H nix run 'nix-darwin/nix-darwin-26.05#darwin-rebuild' -- \
 
 Pinned inputs are updated automatically every Monday by GitHub Actions. The
 workflow validates the updated configuration and opens a pull request only when
-`nix/flake.lock` changes. It can also be started manually from the Actions tab.
+`nix/flake.lock` changes. It then squash-merges the validated pull request into
+`main`. Squash merging must be enabled in the repository settings. You can also
+run the workflow manually on `main` from the Actions tab.
 
 To update pinned inputs locally instead, run:
 
@@ -103,10 +105,6 @@ obsolete Homebrew downloads and unreachable Nix store paths:
 ```bash
 macos-update
 ```
-
-Review and merge dependency update pull requests deliberately. The Mac only
-applies the repository's pinned source of truth and does not modify it during
-routine updates.
 
 ### Managed macOS configuration
 
@@ -177,4 +175,5 @@ nix --extra-experimental-features 'nix-command flakes' eval --raw \
 git diff --check
 ```
 
-No deployment or commit is performed automatically from this repository.
+The dependency update workflow updates the repository's pinned inputs. Applying
+those updates to a Mac remains a separate step.

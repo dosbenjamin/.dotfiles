@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     name: Update and validate flake inputs
     runs-on: ubuntu-24.04
 
@@ -52,10 +53,12 @@ jobs:
           fi
 
       - name: Create update pull request
+        id: update-pr
         if: steps.changes.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           add-paths: nix/flake.lock
+          base: main
           branch: automation/update-nix-dependencies
           commit-message: "chore: update Nix dependencies"
           delete-branch: true
@@ -65,3 +68,14 @@ jobs:
 
             The workflow validated the shell scripts, flake evaluation, macOS
             configuration derivation, and resulting diff before opening this PR.
+
+      - name: Squash merge validated update
+        if: steps.update-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.update-pr.outputs.pull-request-number }}
+          PR_HEAD_SHA: ${{ steps.update-pr.outputs.pull-request-head-sha }}
+        run: |
+          : "${PR_HEAD_SHA:?Missing pull request head SHA}"
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash \
+            --match-head-commit "$PR_HEAD_SHA"
