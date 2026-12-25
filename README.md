@@ -127,6 +127,9 @@ and the Terminal profile name. The keyboard repeat delay is 15 and its repeat
 rate is 2 in macOS preference units; appearance and keyboard defaults require
 logging out and back in before all applications observe them.
 
+The built-in nix-darwin Linux builder runs a local NixOS virtual machine for
+`aarch64-linux` builds. It starts automatically after applying the configuration.
+
 Homebrew installs the `mole` formula and these casks:
 
 ```text

@@ -11,6 +11,7 @@
 
   nix = {
     package = pkgs.lixPackageSets.latest.lix;
+    linux-builder.enable = true;
     settings.experimental-features = [
       "nix-command"
       "flakes"
