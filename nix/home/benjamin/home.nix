@@ -34,18 +34,6 @@
     });
   };
 
-  programs.ssh = {
-    enable = true;
-    package = null;
-    enableDefaultConfig = false;
-    settings.homelab-pi = {
-      HostName = "192.168.0.59";
-      User = "benjamin";
-      IdentityFile = "~/.ssh/homelab_pi_provisioning";
-      IdentitiesOnly = true;
-    };
-  };
-
   programs.zsh = {
     enable = true;
     shellAliases.macos-update = "bash ~/.dotfiles/scripts/update-macos.sh";

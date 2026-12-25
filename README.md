@@ -116,7 +116,6 @@ Home Manager keeps the terminal environment deliberately small:
 - `$HOME/.local/bin` on `PATH`;
 - Codex and `mas` as the current contents of `home.packages`;
 - an empty `.hushlogin` generated independently of the legacy file;
-- an SSH alias for the homelab Raspberry Pi;
 - no dependency on the legacy `.zshrc`, `.gitconfig`, or `.hushlogin` files.
 
 Cloudflare WARP provides connectivity to the VPS through Access for Infrastructure, while the native SSH client connects without a client-side proxy command. Codex is retained for occasional use on the Mac; this does not make macOS a local development workstation. Git, curl, and SSH come from macOS/Xcode Command Line Tools and are sufficient for bootstrap and occasional local use.
@@ -160,18 +159,16 @@ The wrapper runs `nixos-rebuild-ng` from the `nixpkgs` input pinned by the
 homelab flake. The checkout defaults to `~/homelab`. Set `HOMELAB_DIR` if
 it lives elsewhere.
 
-Home Manager generates `~/.ssh/config` with the alias `homelab-pi` for
-`benjamin` at `192.168.0.59`, using `~/.ssh/homelab_pi_provisioning`
-with `IdentitiesOnly yes`. If an existing SSH config has other entries,
-migrate them before activation so they remain in use. Update `HostName` in
-`nix/home/benjamin/home.nix` if DHCP assigns a different address.
+Set `PI_HOST` to the current address of the Pi and keep its provisioning
+key in `~/.ssh/homelab_pi_provisioning`.
 The deployment requires the separate Pi bootstrap that enables remote Nix
 store imports for `@wheel`, and the commands assume passwordless sudo on the Pi.
 
 ```bash
+export NIX_SSHOPTS="-i $HOME/.ssh/homelab_pi_provisioning -o IdentitiesOnly=yes"
 nixos-rebuild switch --flake "${HOMELAB_DIR:-$HOME/homelab}#homelab-pi" \
-  --target-host homelab-pi --elevate=sudo --no-reexec
-nixos-rebuild switch --rollback --target-host homelab-pi --elevate=sudo
+  --target-host "benjamin@${PI_HOST:?Set PI_HOST to the Pi address}" --elevate=sudo --no-reexec
+nixos-rebuild switch --rollback --target-host "benjamin@${PI_HOST:?Set PI_HOST to the Pi address}" --elevate=sudo
 ```
 
 ## Linux
