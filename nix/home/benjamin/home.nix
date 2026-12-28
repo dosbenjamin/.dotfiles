@@ -14,6 +14,7 @@
     packages = with pkgs; [
       codex
       mas
+      opencode
     ];
     sessionPath = [ "$HOME/.local/bin" ];
 
