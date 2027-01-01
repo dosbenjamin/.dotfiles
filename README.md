@@ -98,8 +98,10 @@ nix flake update
 Review the lock-file diff and evaluate the configuration before switching.
 
 For routine maintenance, Home Manager defines a `macos-update` Zsh alias. It
-runs the repository's maintenance script, which applies the Nix inputs pinned by
-the repository, upgrades Homebrew and Mac App Store applications, then cleans
+runs the repository's maintenance script, which first tries to fast-forward the
+local repository from its remote. If that pull fails, it warns and asks whether
+to continue with the local state. It then applies the Nix inputs pinned by the
+repository, upgrades Homebrew and Mac App Store applications, and cleans
 obsolete Homebrew downloads and unreachable Nix store paths:
 
 ```bash

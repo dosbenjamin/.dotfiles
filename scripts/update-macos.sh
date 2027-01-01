@@ -48,6 +48,19 @@ fi
 
 cd "${expected_repo}"
 
+echo "Updating repository..."
+if ! git pull --ff-only; then
+  echo "Warning: could not update the repository from its remote." >&2
+  read -r -p "Continue with the local state? [y/N] " reply
+  case "${reply}" in
+    y | Y) ;;
+    *)
+      echo "Aborted." >&2
+      exit 1
+      ;;
+  esac
+fi
+
 echo "Applying the pinned macOS configuration..."
 sudo -H nix run 'nix-darwin/nix-darwin-26.05#darwin-rebuild' -- \
   switch --flake "path:${expected_repo}/nix#macos"
